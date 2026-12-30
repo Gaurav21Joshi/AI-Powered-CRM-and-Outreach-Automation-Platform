@@ -17,7 +17,9 @@ def test_parse_extracts_schema_org_job_posting():
     scraper = ProspleScraper(base_url="https://in.prosple.com")
     records = scraper.parse(FIXTURE.read_text(encoding="utf-8"))
 
-    assert len(records) == 1
+    # The fixture deliberately contains one JSON-LD listing and one
+    # HTML-only card; both must be returned even when JSON-LD is present.
+    assert len(records) == 2
     record = records[0]
     assert record["organization_name"] == "Example Technologies"
     assert record["title"] == "Graduate Software Engineer"
@@ -28,6 +30,12 @@ def test_parse_extracts_schema_org_job_posting():
     assert record["location"] == "Bengaluru, Karnataka, India"
     assert record["source_url"] == "https://in.prosple.com/graduate-jobs/graduate-software-engineer-123"
     assert record["source_name"] == "prosple"
+
+    card_record = records[1]
+    assert card_record["title"] == "Product Intern"
+    assert card_record["organization_name"] == "Sample Labs"
+    assert card_record["location"] == "Remote"
+    assert card_record["source_name"] == "prosple"
 
 
 def test_parse_falls_back_to_html_cards_when_json_ld_missing():
