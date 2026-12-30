@@ -14,6 +14,7 @@ Seed data reference (database/seeds/001_demo.sql):
     ('hackathons',  'Devpost & Unstop',          is_enabled=True,  status='healthy')
     ('college_tpo', 'TPO Public Directories',    is_enabled=True,  status='healthy')
     ('startups',    'YCombinator Workatastartup',is_enabled=True,  status='healthy')
+    ('prosple',     'Prosple India',               is_enabled=True,  status='healthy')
 
 Key contract being tested:
   - ``load_registry_from_db`` only returns sources that are approved, enabled,
@@ -239,7 +240,7 @@ class TestLoadRegistryFromDbWithSeedData:
 
     def test_all_seven_enabled_seed_sources_can_appear_when_all_registered(self):
         """
-        If every scraper is registered, all 7 enabled seed sources appear.
+        If every scraper is registered, all 8 enabled seed sources appear.
         """
         originals = dict(_SCRAPER_CLASS_MAP)
         try:
