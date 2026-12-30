@@ -260,15 +260,17 @@ class ProspleScraper(BaseScraper):
         return records
 
     def parse(self, content: str) -> List[Dict[str, Any]]:
-        """Parse JSON-LD first, then use conservative listing-card fallback."""
+        """Parse structured listings and HTML cards, then deduplicate them."""
         if not content or not content.strip():
             return []
         parser = _TreeParser()
         parser.feed(content)
         parser.close()
+        # A page can mix structured JobPosting data with cards that do not
+        # expose JSON-LD. Parse both sources so the presence of one JSON-LD
+        # record does not hide other public listings on the same page.
         records = self._parse_json_ld(parser.root)
-        if not records:
-            records = self._parse_cards(parser.root)
+        records.extend(self._parse_cards(parser.root))
         unique = []
         seen = set()
         for record in records:
