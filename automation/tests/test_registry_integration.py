@@ -282,15 +282,23 @@ class TestGetScraperClassWithSeedData:
     with seed-realistic DB rows.
     """
 
-    def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
+    def test_all_enabled_healthy_seed_sources_resolve_or_raise_if_unimplemented(self):
         """
-        All 7 enabled seed sources pass the DB gate and reach
-        NotImplementedError (because no scraper class is registered yet).
+        Every enabled healthy source either resolves to its registered
+        scraper class or raises NotImplementedError if not implemented.
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
             conn = _seed_conn()
-            with pytest.raises(NotImplementedError, match="not been implemented yet"):
-                get_scraper_class(source_id, conn=conn)
+            scraper_cls = _SCRAPER_CLASS_MAP.get(source_id)
+
+            if scraper_cls is None:
+                with pytest.raises(
+                    NotImplementedError,
+                    match="not been implemented yet"
+                ):
+                    get_scraper_class(source_id, conn=conn)
+            else:
+                assert get_scraper_class(source_id, conn=conn) is scraper_cls
 
     def test_disabled_seed_source_rejected_at_db_gate(self):
         """
